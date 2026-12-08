@@ -145,7 +145,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: clamp(16px, 1.9vw, 26px);
       font-family: var(--mono);
       font-size: 11.5px;
       font-weight: 500;
@@ -183,7 +183,7 @@
     .hero {
       position: relative;
       overflow: hidden;
-      padding: clamp(52px, 7.5vh, 92px) 0 clamp(40px, 5vw, 60px);
+      padding: clamp(60px, 8.5vh, 104px) 0 clamp(40px, 5vw, 60px);
       text-align: center;
     }
 
@@ -788,19 +788,7 @@
       letter-spacing: 0.06em;
     }
 
-    /* ---------- comparison rows ---------- */
-
-    .compare {
-      display: grid;
-      gap: clamp(18px, 2.4vw, 28px);
-    }
-
-    .compare-row {
-      display: grid;
-      grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr);
-      gap: clamp(20px, 3.2vw, 48px);
-      align-items: center;
-    }
+    /* ---------- chips ---------- */
 
     .chip {
       display: inline-flex;
@@ -823,18 +811,450 @@
       background: var(--accent);
     }
 
-    .compare-label h3 {
-      margin: 14px 0 10px;
-      font-size: clamp(24px, 2.4vw, 30px);
+    /* ---------- simulator results ---------- */
+
+    .legend b {
+      padding: 2px 7px 1px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--ink);
       font-weight: 500;
-      line-height: 1.15;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    .compare-label p {
+    .result {
+      margin-top: clamp(44px, 5.5vw, 72px);
+    }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 24px;
+      margin-bottom: 20px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .result-head h3 {
       margin: 0;
-      font-size: 16px;
-      line-height: 1.58;
+      font-size: clamp(28px, 3vw, 36px);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .result-head .note {
+      margin: 9px 0 0;
+      font-size: 15.5px;
+      line-height: 1.5;
       color: var(--muted);
+    }
+
+    .tab-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+    }
+
+    .pairs {
+      display: grid;
+      gap: clamp(8px, 1.2vw, 14px);
+    }
+
+    .pairs.six {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .pairs.four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* one clip: the measured radar image above the simulated one */
+    .pair {
+      margin: 0;
+    }
+
+    .pair .tile::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 1px;
+      background: rgba(252, 252, 249, 0.3);
+      pointer-events: none;
+    }
+
+    /* (more specific than ".tile .tag", which pins a tag to the bottom) */
+    .pair .tile .tag {
+      bottom: auto;
+    }
+
+    .pair .tile .tag-top {
+      top: 8px;
+    }
+
+    .pair .tile .tag-mid {
+      top: calc(50% + 8px);
+    }
+
+    .tabs .short {
+      display: none;
+    }
+
+    .figcap.more {
+      margin-top: clamp(40px, 5vw, 64px);
+    }
+
+    .pair figcaption {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    /* ---------- platform ---------- */
+
+    .photos {
+      display: flex;
+      gap: clamp(14px, 2vw, 24px);
+      align-items: flex-start;
+    }
+
+    /* widths in proportion to the aspect ratios, so both photographs get the same height */
+    .photo {
+      flex: var(--ar) 1 0;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .photo img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .photo figcaption {
+      display: flex;
+      gap: 12px;
+      margin-top: 13px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .photo figcaption b {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .cols.four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .cols.four .col h3 {
+      letter-spacing: 0.06em;
+    }
+
+    /* ---------- datasets ---------- */
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 26px;
+      margin: 0;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .legend i {
+      flex: 0 0 auto;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    .legend .grad {
+      width: 30px;
+      background: linear-gradient(90deg, #30123b, #4662d7, #36aaf9, #1ae4b6, #72fe5e, #c8ef34, #faba39, #f66b19, #ca2a04, #7a0403);
+    }
+
+    .legend .dot {
+      border-radius: 50%;
+    }
+
+    .dataset {
+      margin-top: clamp(52px, 6.5vw, 84px);
+    }
+
+    .dataset-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.36fr) minmax(0, 1fr);
+      gap: clamp(20px, 4vw, 64px);
+      align-items: start;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .dataset-head h3 {
+      margin: 12px 0 0;
+      font-size: clamp(34px, 3.9vw, 46px);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px clamp(24px, 3.6vw, 48px);
+      margin: 20px 0 0;
+    }
+
+    .facts div {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+
+    .facts dd {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(22px, 2.2vw, 27px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .facts dt {
+      font-size: 15.5px;
+      color: var(--muted);
+    }
+
+    .strip-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin: clamp(30px, 3.6vw, 44px) 0 14px;
+    }
+
+    .strip-title {
+      margin: clamp(30px, 3.6vw, 44px) 0 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .strip-head .strip-title {
+      margin: 0;
+    }
+
+    .strip-title span {
+      margin-left: 12px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      text-transform: none;
+      color: var(--faint);
+    }
+
+    .tabs {
+      display: inline-flex;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+    }
+
+    .tabs button {
+      min-height: 34px;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .tabs button + button {
+      border-left: 1px solid var(--line);
+    }
+
+    .tabs button:hover {
+      color: var(--accent);
+    }
+
+    .tabs button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #FCFCF9;
+    }
+
+    /* a tile: one looping clip on the dark canvas of the dataset viewer */
+    .tile {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      aspect-ratio: var(--ar, 1);
+      border-radius: 9px;
+      background: #090D0B;
+      box-shadow: 0 0 0 1px rgba(16, 19, 20, 0.9), 0 12px 28px -18px rgba(28, 34, 37, 0.5);
+    }
+
+    .tile video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .tile .tag {
+      position: absolute;
+      left: 9px;
+      bottom: 8px;
+      padding: 3px 7px 2px;
+      border-radius: 4px;
+      background: rgba(9, 13, 11, 0.72);
+      color: rgba(252, 252, 249, 0.94);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .tile .angle {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 38px;
+      height: 38px;
+      pointer-events: none;
+    }
+
+    .layers {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.5vw, 18px);
+    }
+
+    .layer {
+      margin: 0;
+    }
+
+    .layer figcaption {
+      margin-top: 12px;
+      font-size: 16.5px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .layer figcaption b {
+      display: block;
+      margin-bottom: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .tiles {
+      display: grid;
+      gap: clamp(8px, 1.2vw, 14px);
+    }
+
+    .tiles.walk {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* gestures: rows = left hand, columns = right hand, last column = postures */
+    .tiles.gesture {
+      grid-template-columns: 40px repeat(5, minmax(0, 1fr));
+    }
+
+    .gh {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .gh-col {
+      padding: 4px 0 2px;
+      text-align: center;
+    }
+
+    .gh-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .gh-row i {
+      font-style: normal;
+    }
+
+    /* direction arrows: the mono face draws them very small */
+    .ar {
+      display: inline-block;
+      margin-left: 0.3em;
+      font-family: -apple-system, "Segoe UI Symbol", "Noto Sans Symbols 2", "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.25em;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0;
+      vertical-align: -0.04em;
+    }
+
+    .gh .ar {
+      font-size: 1.45em;
+    }
+
+    .gh-row .ar {
+      margin: 0;
     }
 
     /* ---------- bibtex ---------- */
@@ -898,9 +1318,12 @@
       }
 
       .section-head,
-      .abstract,
-      .compare-row {
+      .abstract {
         grid-template-columns: 1fr;
+      }
+
+      .pairs.six {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .section-head {
@@ -909,8 +1332,48 @@
 
       .cols,
       .cols.two,
+      .cols.four,
       .chapters {
         grid-template-columns: 1fr;
+      }
+
+      .photos {
+        flex-direction: column;
+      }
+
+      .photo {
+        flex: none;
+        width: 100%;
+      }
+
+      .dataset-head {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .layers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tiles.walk {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      /* the gesture matrix becomes a plain grid: no headers, postures last */
+      .tiles.gesture {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .gh {
+        display: none;
+      }
+
+      .tile.posture {
+        order: 2;
+      }
+
+      .strip-title span {
+        display: none;
       }
 
       .col {
@@ -944,18 +1407,51 @@
         gap: 36px 28px;
       }
 
-      .compare {
-        gap: 40px;
-      }
-
-      .compare-row {
-        gap: 18px;
-      }
     }
 
     @media (max-width: 560px) {
       .wrap {
         width: calc(100% - 36px);
+      }
+
+      .tiles.walk {
+        grid-template-columns: 1fr;
+      }
+
+      .tiles.gesture,
+      .pairs.six,
+      .pairs.four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tab-groups,
+      .tab-groups .tabs {
+        display: flex;
+        width: 100%;
+      }
+
+      .tabs .long {
+        display: none;
+      }
+
+      .tabs .short {
+        display: inline;
+      }
+
+      .tile .angle {
+        width: 34px;
+        height: 34px;
+      }
+
+      .strip-head .tabs {
+        display: flex;
+        width: 100%;
+      }
+
+      .tabs button {
+        flex: 1 1 0;
+        padding: 0 4px;
+        letter-spacing: 0.06em;
       }
 
       .screen {
@@ -1016,8 +1512,9 @@
     <div class="nav-links">
       <a href="#video">Video</a>
       <a href="#abstract">Abstract</a>
+      <a href="#platform">Data</a>
       <a href="#method">Method</a>
-      <a href="#results">Results</a>
+      <a href="#results">Simulator results</a>
       <a href="#bibtex">BibTeX</a>
       <a class="nav-pdf" href="assets/HumaRadar.pdf" target="_blank" rel="noopener">Paper PDF</a>
     </div>
@@ -1038,7 +1535,6 @@
       <circle class="ping" cx="720" cy="830" r="150"/>
     </svg>
     <div class="wrap">
-      <p class="eyebrow rise rise-1">Preprint · 2026</p>
       <h1 class="rise rise-2">HumaRadar</h1>
       <p class="subtitle rise rise-3">A high-fidelity differentiable millimeter-wave radar simulator <span class="nowrap">for human sensing.</span></p>
       <p class="authors rise rise-4">
@@ -1133,6 +1629,188 @@
       </div>
     </section>
 
+    <section class="section wash" id="platform">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Hardware platform</p>
+            <h2>A bistatic radar with 64 transmit and 256 receive antennas.</h2>
+          </div>
+          <p class="lead">The radar platform developed by NIST operates at 28.5&nbsp;GHz. Its physical receive array is, to our knowledge, the largest among publicly reported mmWave human sensing datasets, which lets the radar resolve reflections across the human body.</p>
+        </div>
+        <div class="photos">
+          <figure class="photo" style="--ar: 1.409">
+            <img src="assets/platform-gesture.webp" width="1248" height="886" loading="lazy" decoding="async" alt="The measurement platform in front of an absorber wall: the TX array on the left, the two RX panels on the right, and the camera and LiDAR mounted above the receive array.">
+            <figcaption><b>Platform</b><span>The TX, the RX, and the camera and LiDAR mounted above the receive array.</span></figcaption>
+          </figure>
+          <figure class="photo" style="--ar: 1.305">
+            <img src="assets/platform-walking.webp" width="1156" height="886" loading="lazy" decoding="async" alt="The walking measurement scene: a subject stands between the RX with camera and LiDAR on the left and the TX on the right.">
+            <figcaption><b>Walking scene</b><span>The RX with camera and LiDAR on the left and the TX on the right; subjects walk toward the TX.</span></figcaption>
+          </figure>
+        </div>
+        <div class="cols four">
+          <article class="col">
+            <h3>28.5 GHz</h3>
+            <p>Operating frequency of the bistatic radar, with 64 transmit and 256 receive antennas.</p>
+          </article>
+          <article class="col">
+            <h3>VV · HH · VH · HV</h3>
+            <p>Raw complex radar signals in two co-polarized and two cross-polarized channels.</p>
+          </article>
+          <article class="col">
+            <h3>Camera</h3>
+            <p>Synchronized camera images, from which the human meshes are reconstructed.</p>
+          </article>
+          <article class="col">
+            <h3>LiDAR</h3>
+            <p>Synchronized point clouds, used to calibrate the body size and depth of each mesh.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="data">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Datasets</p>
+            <h2>Paired radar measurements and dynamic human meshes.</h2>
+          </div>
+          <p class="lead">NIST collected the Walking and Gesture datasets on this platform. Every sequence pairs the raw radar signals with LiDAR point clouds, camera images, and human meshes aligned with the radar coordinate system.</p>
+        </div>
+        <ul class="legend" aria-label="Legend of the clips">
+          <li><i class="grad"></i>Radar image (measured), voxels within 12&nbsp;dB of the peak</li>
+          <li><i style="background: #3987E5"></i>LiDAR points on the person</li>
+          <li><i style="background: #E9773F"></i>Human mesh</li>
+          <li><i class="dot" style="background: #E5484D"></i>TX</li>
+          <li><i class="dot" style="background: #5AA2FF"></i>RX</li>
+        </ul>
+
+        <!-- datasets:begin (generated by .claude/site-tools/build_data_section.py) -->
+        <div class="dataset" id="walking">
+          <div class="dataset-head">
+            <div>
+              <span class="chip">Dataset 1</span>
+              <h3>Walking</h3>
+            </div>
+            <div>
+              <p class="lead">Subjects walk toward the TX while the placement of TX and RX sets the bistatic angle. Paired radar measurements and human meshes capture the walk from different viewing geometries.</p>
+              <dl class="facts"><div><dd>3</dd><dt>subjects</dt></div><div><dd>6</dd><dt>bistatic angles</dt></div><div><dd>10°–112.5°</dd><dt>angle range</dt></div></dl>
+            </div>
+          </div>
+          <p class="strip-title">One sequence, layer by layer</p>
+          <div class="layers" data-sync>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/walk-layer-lidar.webp" data-src="assets/data/walk-layer-lidar.mp4" data-key="lidar" aria-label="LiDAR point cloud, walk sequence"></video></div>
+              <figcaption><b>Sensor</b>LiDAR point cloud</figcaption>
+            </figure>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/walk-layer-mesh.webp" data-src="assets/data/walk-layer-mesh.mp4" data-key="mesh" aria-label="Human mesh, walk sequence"></video></div>
+              <figcaption><b>Label</b>Human mesh</figcaption>
+            </figure>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/walk-layer-radar.webp" data-src="assets/data/walk-layer-radar.mp4" data-key="radar" aria-label="Measured radar image, walk sequence"></video></div>
+              <figcaption><b>Radar</b>Measured radar image</figcaption>
+            </figure>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/walk-layer-all.webp" data-src="assets/data/walk-layer-all.mp4" data-key="all" aria-label="All three together, walk sequence"></video></div>
+              <figcaption><b>Aligned</b>All three together</figcaption>
+            </figure>
+          </div>
+          <div class="strip-head">
+            <p class="strip-title">Six bistatic angles</p>
+            <div class="tabs" role="group" aria-label="Walking subject" data-for="walk-grid" data-param="subject">
+              <button type="button" data-value="1" aria-pressed="true">Subject 1</button>
+              <button type="button" data-value="2" aria-pressed="false">Subject 2</button>
+              <button type="button" data-value="3" aria-pressed="false">Subject 3</button>
+            </div>
+          </div>
+          <div class="tiles walk" id="walk-grid" data-set="walk" data-subject="1">
+            <figure class="tile" style="--ar: 4 / 3"><video class="clip" muted loop playsinline preload="none" width="640" height="480" poster="assets/data/walk-s1-a1.webp" data-src="assets/data/walk-s1-a1.mp4" data-key="a1" aria-label="Walking, bistatic angle 10 degrees"></video><svg class="angle" viewBox="0 0 40 40" aria-hidden="true"><path d="M18.0 9.1L20 32L22.0 9.1" fill="none" stroke="rgba(252,252,249,.55)" stroke-width="1.2" stroke-linejoin="round"/><path d="M19.1 22.0A10 10 0 0 1 20.9 22.0" fill="none" stroke="rgba(252,252,249,.85)" stroke-width="1.2"/><circle cx="18.0" cy="9.1" r="2.6" fill="#5aa2ff"/><circle cx="22.0" cy="9.1" r="2.6" fill="#e5484d"/><circle cx="20" cy="32" r="2.2" fill="#e9773f"/></svg><figcaption class="tag">Bistatic angle 10°</figcaption></figure>
+            <figure class="tile" style="--ar: 4 / 3"><video class="clip" muted loop playsinline preload="none" width="640" height="480" poster="assets/data/walk-s1-a2.webp" data-src="assets/data/walk-s1-a2.mp4" data-key="a2" aria-label="Walking, bistatic angle 22.5 degrees"></video><svg class="angle" viewBox="0 0 40 40" aria-hidden="true"><path d="M15.5 9.4L20 32L24.5 9.4" fill="none" stroke="rgba(252,252,249,.55)" stroke-width="1.2" stroke-linejoin="round"/><path d="M18.0 22.2A10 10 0 0 1 22.0 22.2" fill="none" stroke="rgba(252,252,249,.85)" stroke-width="1.2"/><circle cx="15.5" cy="9.4" r="2.6" fill="#5aa2ff"/><circle cx="24.5" cy="9.4" r="2.6" fill="#e5484d"/><circle cx="20" cy="32" r="2.2" fill="#e9773f"/></svg><figcaption class="tag">Bistatic angle 22.5°</figcaption></figure>
+            <figure class="tile" style="--ar: 4 / 3"><video class="clip" muted loop playsinline preload="none" width="640" height="480" poster="assets/data/walk-s1-a3.webp" data-src="assets/data/walk-s1-a3.mp4" data-key="a3" aria-label="Walking, bistatic angle 45 degrees"></video><svg class="angle" viewBox="0 0 40 40" aria-hidden="true"><path d="M11.2 10.8L20 32L28.8 10.8" fill="none" stroke="rgba(252,252,249,.55)" stroke-width="1.2" stroke-linejoin="round"/><path d="M16.2 22.8A10 10 0 0 1 23.8 22.8" fill="none" stroke="rgba(252,252,249,.85)" stroke-width="1.2"/><circle cx="11.2" cy="10.8" r="2.6" fill="#5aa2ff"/><circle cx="28.8" cy="10.8" r="2.6" fill="#e5484d"/><circle cx="20" cy="32" r="2.2" fill="#e9773f"/></svg><figcaption class="tag">Bistatic angle 45°</figcaption></figure>
+            <figure class="tile" style="--ar: 4 / 3"><video class="clip" muted loop playsinline preload="none" width="640" height="480" poster="assets/data/walk-s1-a4.webp" data-src="assets/data/walk-s1-a4.mp4" data-key="a4" aria-label="Walking, bistatic angle 67.5 degrees"></video><svg class="angle" viewBox="0 0 40 40" aria-hidden="true"><path d="M7.2 12.9L20 32L32.8 12.9" fill="none" stroke="rgba(252,252,249,.55)" stroke-width="1.2" stroke-linejoin="round"/><path d="M14.4 23.7A10 10 0 0 1 25.6 23.7" fill="none" stroke="rgba(252,252,249,.85)" stroke-width="1.2"/><circle cx="7.2" cy="12.9" r="2.6" fill="#5aa2ff"/><circle cx="32.8" cy="12.9" r="2.6" fill="#e5484d"/><circle cx="20" cy="32" r="2.2" fill="#e9773f"/></svg><figcaption class="tag">Bistatic angle 67.5°</figcaption></figure>
+            <figure class="tile" style="--ar: 4 / 3"><video class="clip" muted loop playsinline preload="none" width="640" height="480" poster="assets/data/walk-s1-a5.webp" data-src="assets/data/walk-s1-a5.mp4" data-key="a5" aria-label="Walking, bistatic angle 90 degrees"></video><svg class="angle" viewBox="0 0 40 40" aria-hidden="true"><path d="M3.7 15.7L20 32L36.3 15.7" fill="none" stroke="rgba(252,252,249,.55)" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.9 24.9A10 10 0 0 1 27.1 24.9" fill="none" stroke="rgba(252,252,249,.85)" stroke-width="1.2"/><circle cx="3.7" cy="15.7" r="2.6" fill="#5aa2ff"/><circle cx="36.3" cy="15.7" r="2.6" fill="#e5484d"/><circle cx="20" cy="32" r="2.2" fill="#e9773f"/></svg><figcaption class="tag">Bistatic angle 90°</figcaption></figure>
+            <figure class="tile" style="--ar: 4 / 3"><video class="clip" muted loop playsinline preload="none" width="640" height="480" poster="assets/data/walk-s1-a6.webp" data-src="assets/data/walk-s1-a6.mp4" data-key="a6" aria-label="Walking, bistatic angle 112.5 degrees"></video><svg class="angle" viewBox="0 0 40 40" aria-hidden="true"><path d="M0.9 19.2L20 32L39.1 19.2" fill="none" stroke="rgba(252,252,249,.55)" stroke-width="1.2" stroke-linejoin="round"/><path d="M11.7 26.4A10 10 0 0 1 28.3 26.4" fill="none" stroke="rgba(252,252,249,.85)" stroke-width="1.2"/><circle cx="0.9" cy="19.2" r="2.6" fill="#5aa2ff"/><circle cx="39.1" cy="19.2" r="2.6" fill="#e5484d"/><circle cx="20" cy="32" r="2.2" fill="#e9773f"/></svg><figcaption class="tag">Bistatic angle 112.5°</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="dataset" id="gesture">
+          <div class="dataset-head">
+            <div>
+              <span class="chip">Dataset 2</span>
+              <h3>Gesture</h3>
+            </div>
+            <div>
+              <p class="lead">Each subject completes 20 gesture or posture cases in a bistatic configuration with a fixed TX–RX angle: 16 gestures that combine upward, downward, leftward, and rightward movements of both hands, plus sitting still, standing still, sitting down, and standing up.</p>
+              <dl class="facts"><div><dd>4</dd><dt>subjects</dt></div><div><dd>20</dd><dt>gestures and postures</dt></div><div><dd>80</dd><dt>sequences</dt></div></dl>
+            </div>
+          </div>
+          <p class="strip-title">One sequence, layer by layer</p>
+          <div class="layers" data-sync>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/gesture-layer-lidar.webp" data-src="assets/data/gesture-layer-lidar.mp4" data-key="lidar" aria-label="LiDAR point cloud, gesture sequence"></video></div>
+              <figcaption><b>Sensor</b>LiDAR point cloud</figcaption>
+            </figure>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/gesture-layer-mesh.webp" data-src="assets/data/gesture-layer-mesh.mp4" data-key="mesh" aria-label="Human mesh, gesture sequence"></video></div>
+              <figcaption><b>Label</b>Human mesh</figcaption>
+            </figure>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/gesture-layer-radar.webp" data-src="assets/data/gesture-layer-radar.mp4" data-key="radar" aria-label="Measured radar image, gesture sequence"></video></div>
+              <figcaption><b>Radar</b>Measured radar image</figcaption>
+            </figure>
+            <figure class="layer">
+              <div class="tile" style="--ar: 3 / 4"><video class="clip" muted loop playsinline preload="none" width="480" height="640" poster="assets/data/gesture-layer-all.webp" data-src="assets/data/gesture-layer-all.mp4" data-key="all" aria-label="All three together, gesture sequence"></video></div>
+              <figcaption><b>Aligned</b>All three together</figcaption>
+            </figure>
+          </div>
+          <div class="strip-head">
+            <p class="strip-title">20 gestures and postures <span>Rows: left hand. Columns: right hand.</span></p>
+            <div class="tabs" role="group" aria-label="Gesture subject" data-for="gesture-grid" data-param="subject">
+              <button type="button" data-value="1" aria-pressed="true">Subject 1</button>
+              <button type="button" data-value="2" aria-pressed="false">Subject 2</button>
+              <button type="button" data-value="3" aria-pressed="false">Subject 3</button>
+              <button type="button" data-value="4" aria-pressed="false">Subject 4</button>
+            </div>
+          </div>
+          <div class="tiles gesture" id="gesture-grid" data-set="gesture" data-subject="1">
+            <span class="gh" aria-hidden="true"></span>
+            <span class="gh gh-col" aria-hidden="true">Right hand<b class="ar">↑</b></span>
+            <span class="gh gh-col" aria-hidden="true">Right hand<b class="ar">↓</b></span>
+            <span class="gh gh-col" aria-hidden="true">Right hand<b class="ar">←</b></span>
+            <span class="gh gh-col" aria-hidden="true">Right hand<b class="ar">→</b></span>
+            <span class="gh gh-col" aria-hidden="true">Postures</span>
+            <span class="gh gh-row" aria-hidden="true"><i>Left<br>hand</i><b class="ar">↑</b></span>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g01.webp" data-src="assets/data/gesture-s1-g01.mp4" data-key="g01" aria-label="Gesture: Left hand up, right hand up"></video><figcaption class="tag">L<b class="ar">↑</b>&ensp;R<b class="ar">↑</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g02.webp" data-src="assets/data/gesture-s1-g02.mp4" data-key="g02" aria-label="Gesture: Left hand up, right hand down"></video><figcaption class="tag">L<b class="ar">↑</b>&ensp;R<b class="ar">↓</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g03.webp" data-src="assets/data/gesture-s1-g03.mp4" data-key="g03" aria-label="Gesture: Left hand up, right hand left"></video><figcaption class="tag">L<b class="ar">↑</b>&ensp;R<b class="ar">←</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g04.webp" data-src="assets/data/gesture-s1-g04.mp4" data-key="g04" aria-label="Gesture: Left hand up, right hand right"></video><figcaption class="tag">L<b class="ar">↑</b>&ensp;R<b class="ar">→</b></figcaption></figure>
+            <figure class="tile posture"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g17.webp" data-src="assets/data/gesture-s1-g17.mp4" data-key="g17" aria-label="Gesture: Sit still"></video><figcaption class="tag">Sit still</figcaption></figure>
+            <span class="gh gh-row" aria-hidden="true"><i>Left<br>hand</i><b class="ar">↓</b></span>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g05.webp" data-src="assets/data/gesture-s1-g05.mp4" data-key="g05" aria-label="Gesture: Left hand down, right hand up"></video><figcaption class="tag">L<b class="ar">↓</b>&ensp;R<b class="ar">↑</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g06.webp" data-src="assets/data/gesture-s1-g06.mp4" data-key="g06" aria-label="Gesture: Left hand down, right hand down"></video><figcaption class="tag">L<b class="ar">↓</b>&ensp;R<b class="ar">↓</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g07.webp" data-src="assets/data/gesture-s1-g07.mp4" data-key="g07" aria-label="Gesture: Left hand down, right hand left"></video><figcaption class="tag">L<b class="ar">↓</b>&ensp;R<b class="ar">←</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g08.webp" data-src="assets/data/gesture-s1-g08.mp4" data-key="g08" aria-label="Gesture: Left hand down, right hand right"></video><figcaption class="tag">L<b class="ar">↓</b>&ensp;R<b class="ar">→</b></figcaption></figure>
+            <figure class="tile posture"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g18.webp" data-src="assets/data/gesture-s1-g18.mp4" data-key="g18" aria-label="Gesture: Stand still"></video><figcaption class="tag">Stand still</figcaption></figure>
+            <span class="gh gh-row" aria-hidden="true"><i>Left<br>hand</i><b class="ar">←</b></span>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g09.webp" data-src="assets/data/gesture-s1-g09.mp4" data-key="g09" aria-label="Gesture: Left hand left, right hand up"></video><figcaption class="tag">L<b class="ar">←</b>&ensp;R<b class="ar">↑</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g10.webp" data-src="assets/data/gesture-s1-g10.mp4" data-key="g10" aria-label="Gesture: Left hand left, right hand down"></video><figcaption class="tag">L<b class="ar">←</b>&ensp;R<b class="ar">↓</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g11.webp" data-src="assets/data/gesture-s1-g11.mp4" data-key="g11" aria-label="Gesture: Left hand left, right hand left"></video><figcaption class="tag">L<b class="ar">←</b>&ensp;R<b class="ar">←</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g12.webp" data-src="assets/data/gesture-s1-g12.mp4" data-key="g12" aria-label="Gesture: Left hand left, right hand right"></video><figcaption class="tag">L<b class="ar">←</b>&ensp;R<b class="ar">→</b></figcaption></figure>
+            <figure class="tile posture"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g19.webp" data-src="assets/data/gesture-s1-g19.mp4" data-key="g19" aria-label="Gesture: Sit down"></video><figcaption class="tag">Sit down</figcaption></figure>
+            <span class="gh gh-row" aria-hidden="true"><i>Left<br>hand</i><b class="ar">→</b></span>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g13.webp" data-src="assets/data/gesture-s1-g13.mp4" data-key="g13" aria-label="Gesture: Left hand right, right hand up"></video><figcaption class="tag">L<b class="ar">→</b>&ensp;R<b class="ar">↑</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g14.webp" data-src="assets/data/gesture-s1-g14.mp4" data-key="g14" aria-label="Gesture: Left hand right, right hand down"></video><figcaption class="tag">L<b class="ar">→</b>&ensp;R<b class="ar">↓</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g15.webp" data-src="assets/data/gesture-s1-g15.mp4" data-key="g15" aria-label="Gesture: Left hand right, right hand left"></video><figcaption class="tag">L<b class="ar">→</b>&ensp;R<b class="ar">←</b></figcaption></figure>
+            <figure class="tile"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g16.webp" data-src="assets/data/gesture-s1-g16.mp4" data-key="g16" aria-label="Gesture: Left hand right, right hand right"></video><figcaption class="tag">L<b class="ar">→</b>&ensp;R<b class="ar">→</b></figcaption></figure>
+            <figure class="tile posture"><video class="clip" muted loop playsinline preload="none" width="400" height="400" poster="assets/data/gesture-s1-g20.webp" data-src="assets/data/gesture-s1-g20.mp4" data-key="g20" aria-label="Gesture: Stand up"></video><figcaption class="tag">Stand up</figcaption></figure>
+          </div>
+        </div>
+        <!-- datasets:end -->
+      </div>
+    </section>
+
     <section class="section wash" id="method">
       <div class="wrap">
         <div class="section-head">
@@ -1167,34 +1845,73 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="kicker">Results</p>
-            <h2>Closer to real measurements than prior simulators.</h2>
+            <p class="kicker">Simulator results</p>
+            <h2>Simulated radar images follow the measured ones.</h2>
           </div>
-          <p class="lead">We compare HumaRadar with four state-of-the-art radar simulators (HERMES, RF-Genesis, mmGPE, and HybridSim) under leave-one-subject-out evaluation. HumaRadar outperforms the evaluated baselines on all energy and spatial heatmap metrics in both datasets.</p>
+          <p class="lead">For each sequence, HumaRadar simulates the radar signals from the human mesh and forms the radar image in the same way as for the measurement. Every pair plays the measured image on top and the simulated image below, in step.</p>
         </div>
-        <div class="compare">
-          <div class="compare-row">
-            <div class="compare-label">
-              <span class="chip">Fig. 4a</span>
-              <h3>Gesture</h3>
-              <p>4 subjects, each completing 20 gesture or posture cases in a bistatic configuration.</p>
-            </div>
-            <a class="fig" href="assets/fig-heatmaps-gesture.webp" target="_blank" rel="noopener" aria-label="Open the gesture heatmap comparison at full size">
-              <img src="assets/fig-heatmaps-gesture.webp" width="1695" height="794" loading="lazy" decoding="async" alt="Radar heatmaps overlaid on human meshes for two gesture examples: ground truth, HumaRadar (ours), HERMES, RF-Genesis, HybridSim, and mmGPE.">
-            </a>
-          </div>
-          <div class="compare-row">
-            <div class="compare-label">
-              <span class="chip">Fig. 4b</span>
+        <ul class="legend" aria-label="Legend of the clips">
+          <li><i class="grad"></i>Radar image, voxels within 12&nbsp;dB of the peak</li>
+          <li><i style="background: #E9773F"></i>Human mesh</li>
+          <li><b>Top</b>Measured (ground truth)</li>
+          <li><b>Bottom</b>Simulated by HumaRadar</li>
+        </ul>
+
+        <!-- results:begin (generated by .claude/site-tools/build_data_section.py) -->
+        <div class="result" id="sim-walking">
+          <div class="result-head">
+            <div>
               <h3>Walking</h3>
-              <p>3 subjects walking toward the TX, recorded under TX–RX configurations with different bistatic angles.</p>
+              <p class="note">Six bistatic angles. The view follows the subject.</p>
             </div>
-            <a class="fig" href="assets/fig-heatmaps-walking.webp" target="_blank" rel="noopener" aria-label="Open the walking heatmap comparison at full size">
-              <img src="assets/fig-heatmaps-walking.webp" width="1695" height="794" loading="lazy" decoding="async" alt="Radar heatmaps overlaid on human meshes for two walking examples: ground truth, HumaRadar (ours), HERMES, RF-Genesis, HybridSim, and mmGPE.">
-            </a>
+            <div class="tabs" role="group" aria-label="Walking subject" data-for="sim-walk-grid" data-param="subject">
+              <button type="button" data-value="1" aria-pressed="true">Subject 1</button>
+              <button type="button" data-value="2" aria-pressed="false">Subject 2</button>
+              <button type="button" data-value="3" aria-pressed="false">Subject 3</button>
+            </div>
+          </div>
+          <div class="pairs six" id="sim-walk-grid" data-set="sim-walk" data-subject="1">
+            <figure class="pair"><div class="tile" style="--ar: 3 / 8"><video class="clip" muted loop playsinline preload="none" width="360" height="960" poster="assets/data/sim-walk-s1-a1.webp" data-src="assets/data/sim-walk-s1-a1.mp4" data-key="a1" aria-label="Measured and simulated radar image: walking, bistatic angle 10 degrees"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>10°</figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 3 / 8"><video class="clip" muted loop playsinline preload="none" width="360" height="960" poster="assets/data/sim-walk-s1-a2.webp" data-src="assets/data/sim-walk-s1-a2.mp4" data-key="a2" aria-label="Measured and simulated radar image: walking, bistatic angle 22.5 degrees"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>22.5°</figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 3 / 8"><video class="clip" muted loop playsinline preload="none" width="360" height="960" poster="assets/data/sim-walk-s1-a3.webp" data-src="assets/data/sim-walk-s1-a3.mp4" data-key="a3" aria-label="Measured and simulated radar image: walking, bistatic angle 45 degrees"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>45°</figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 3 / 8"><video class="clip" muted loop playsinline preload="none" width="360" height="960" poster="assets/data/sim-walk-s1-a4.webp" data-src="assets/data/sim-walk-s1-a4.mp4" data-key="a4" aria-label="Measured and simulated radar image: walking, bistatic angle 67.5 degrees"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>67.5°</figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 3 / 8"><video class="clip" muted loop playsinline preload="none" width="360" height="960" poster="assets/data/sim-walk-s1-a5.webp" data-src="assets/data/sim-walk-s1-a5.mp4" data-key="a5" aria-label="Measured and simulated radar image: walking, bistatic angle 90 degrees"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>90°</figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 3 / 8"><video class="clip" muted loop playsinline preload="none" width="360" height="960" poster="assets/data/sim-walk-s1-a6.webp" data-src="assets/data/sim-walk-s1-a6.mp4" data-key="a6" aria-label="Measured and simulated radar image: walking, bistatic angle 112.5 degrees"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>112.5°</figcaption></figure>
           </div>
         </div>
-        <p class="figcap"><b>FIG. 4</b><span>Radar heatmap comparison with baselines. Measured (ground truth, GT) and simulated heatmaps are overlaid on the human meshes.</span></p>
+
+        <div class="result" id="sim-gesture">
+          <div class="result-head">
+            <div>
+              <h3>Gesture</h3>
+              <p class="note">Columns: the right hand moves up, down, left, right. Choose the motion of the left hand.</p>
+            </div>
+            <div class="tab-groups">
+              <div class="tabs" role="group" aria-label="Motion of the left hand" data-for="sim-gesture-grid" data-param="group">
+                <button type="button" data-value="0" aria-pressed="true"><span class="long">Left hand</span><span class="short">L</span><b class="ar">↑</b></button>
+                <button type="button" data-value="1" aria-pressed="false"><span class="long">Left hand</span><span class="short">L</span><b class="ar">↓</b></button>
+                <button type="button" data-value="2" aria-pressed="false"><span class="long">Left hand</span><span class="short">L</span><b class="ar">←</b></button>
+                <button type="button" data-value="3" aria-pressed="false"><span class="long">Left hand</span><span class="short">L</span><b class="ar">→</b></button>
+                <button type="button" data-value="4" aria-pressed="false">Postures</button>
+              </div>
+              <div class="tabs" role="group" aria-label="Gesture subject" data-for="sim-gesture-grid" data-param="subject">
+                <button type="button" data-value="1" aria-pressed="true">Subject 1</button>
+                <button type="button" data-value="2" aria-pressed="false">Subject 2</button>
+                <button type="button" data-value="3" aria-pressed="false">Subject 3</button>
+                <button type="button" data-value="4" aria-pressed="false">Subject 4</button>
+              </div>
+            </div>
+          </div>
+          <div class="pairs four" id="sim-gesture-grid" data-set="sim-gesture" data-subject="1" data-group="0">
+            <figure class="pair"><div class="tile" style="--ar: 1 / 2"><video class="clip" muted loop playsinline preload="none" width="400" height="800" poster="assets/data/sim-gesture-s1-g01.webp" data-src="assets/data/sim-gesture-s1-g01.mp4" data-key="g01" aria-label="Measured and simulated radar image of a gesture"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>L<b class="ar">↑</b>&ensp;R<b class="ar">↑</b></figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 1 / 2"><video class="clip" muted loop playsinline preload="none" width="400" height="800" poster="assets/data/sim-gesture-s1-g02.webp" data-src="assets/data/sim-gesture-s1-g02.mp4" data-key="g02" aria-label="Measured and simulated radar image of a gesture"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>L<b class="ar">↑</b>&ensp;R<b class="ar">↓</b></figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 1 / 2"><video class="clip" muted loop playsinline preload="none" width="400" height="800" poster="assets/data/sim-gesture-s1-g03.webp" data-src="assets/data/sim-gesture-s1-g03.mp4" data-key="g03" aria-label="Measured and simulated radar image of a gesture"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>L<b class="ar">↑</b>&ensp;R<b class="ar">←</b></figcaption></figure>
+            <figure class="pair"><div class="tile" style="--ar: 1 / 2"><video class="clip" muted loop playsinline preload="none" width="400" height="800" poster="assets/data/sim-gesture-s1-g04.webp" data-src="assets/data/sim-gesture-s1-g04.mp4" data-key="g04" aria-label="Measured and simulated radar image of a gesture"></video><span class="tag tag-top">Measured</span><span class="tag tag-mid">Simulated</span></div><figcaption>L<b class="ar">↑</b>&ensp;R<b class="ar">→</b></figcaption></figure>
+          </div>
+        </div>
+        <!-- results:end -->
+
+        <p class="figcap more"><b>MORE</b><span>Quantitative comparisons with four state-of-the-art radar simulators are in the <a href="assets/HumaRadar.pdf" target="_blank" rel="noopener">paper</a>.</span></p>
       </div>
     </section>
 
@@ -1318,6 +2035,92 @@
         video.addEventListener("timeupdate", mark);
         video.addEventListener("seeked", mark);
       }
+
+      // --- Dataset clips: each tile loads and plays only while it is on screen. ---
+      var clips = Array.prototype.slice.call(document.querySelectorAll("video.clip"));
+      function playClip(v) {
+        if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      if ("IntersectionObserver" in window) {
+        var clipObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            var v = entry.target;
+            v.inView = entry.isIntersecting;
+            if (!entry.isIntersecting) v.pause();
+            else if (!reduceMotion && !v.stopped) playClip(v);
+          });
+        }, { rootMargin: "120px 0px" });
+        clips.forEach(function (v) { clipObserver.observe(v); });
+      } else if (!reduceMotion) {
+        clips.forEach(function (v) { v.inView = true; playClip(v); });
+      }
+      // A click pauses or resumes a tile (and starts it where motion is reduced).
+      clips.forEach(function (v) {
+        v.addEventListener("click", function () {
+          if (v.paused) { v.stopped = false; playClip(v); } else { v.stopped = true; v.pause(); }
+        });
+      });
+
+      // --- The tiles of one sequence shown layer by layer stay in step with the first one. ---
+      Array.prototype.forEach.call(document.querySelectorAll("[data-sync]"), function (row) {
+        var group = Array.prototype.slice.call(row.querySelectorAll("video.clip"));
+        var lead = group[0];
+        if (!lead) return;
+        lead.addEventListener("timeupdate", function () {
+          group.forEach(function (v) {
+            if (v === lead || v.paused || v.readyState < 2) return;
+            if (Math.abs(v.currentTime - lead.currentTime) > 0.12) v.currentTime = lead.currentTime;
+          });
+        });
+      });
+
+      // --- Tabs: a grid shows another subject, and the gesture results another motion of the left hand. ---
+      var ARROW = ["\u2191", "\u2193", "\u2190", "\u2192"];
+      function refreshGrid(grid) {
+        var prefix = "assets/data/" + grid.getAttribute("data-set") + "-s" + (grid.getAttribute("data-subject") || "1") + "-";
+        var group = grid.getAttribute("data-group");
+        Array.prototype.forEach.call(grid.querySelectorAll("figure"), function (figure, i) {
+          var v = figure.querySelector("video.clip");
+          if (!v) return;
+          var key = v.getAttribute("data-key");
+          if (group !== null) {
+            // Four columns: the right hand moves up, down, left, right for one motion of the left hand (cases 1-16);
+            // the last group holds the two posture changes (cases 19 and 20).
+            var g = +group, n = g < 4 ? g * 4 + i + 1 : 19 + i;
+            figure.hidden = g === 4 && i > 1;
+            if (figure.hidden) { v.pause(); return; }
+            key = "g" + (n < 10 ? "0" : "") + n;
+            v.setAttribute("data-key", key);
+            figure.querySelector("figcaption").innerHTML = g < 4
+              ? 'L<b class="ar">' + ARROW[g] + '</b>&ensp;R<b class="ar">' + ARROW[i] + "</b>"
+              : (i === 0 ? "Sit down" : "Stand up");
+          }
+          var base = prefix + key;
+          if (v.getAttribute("data-src") === base + ".mp4") return;
+          v.setAttribute("data-src", base + ".mp4");
+          v.poster = base + ".webp";
+          v.stopped = false;
+          if (v.getAttribute("src")) {
+            v.src = base + ".mp4";
+            if (v.inView && !reduceMotion) playClip(v);
+          }
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs"), function (tabs) {
+        var grid = document.getElementById(tabs.getAttribute("data-for"));
+        if (!grid) return;
+        tabs.addEventListener("click", function (event) {
+          var button = event.target.closest ? event.target.closest("button") : null;
+          if (!button || button.getAttribute("aria-pressed") === "true") return;
+          Array.prototype.forEach.call(tabs.querySelectorAll("button"), function (b) {
+            b.setAttribute("aria-pressed", String(b === button));
+          });
+          grid.setAttribute("data-" + (tabs.getAttribute("data-param") || "subject"), button.getAttribute("data-value"));
+          refreshGrid(grid);
+        });
+      });
 
       // --- Copy BibTeX. ---
       var copyBtn = document.getElementById("copy-bibtex");
