@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "groups": [
+  "Falls",
+  "Walking and running",
+  "Exercise",
+  "Sports",
+  "Daily activities"
+ ],
+ "motions": [
+  {
+   "file": "walk_fall_forward",
+   "group": "Falls",
+   "label": "Walking, trips, falls forward",
+   "prompt": "An elderly person walks slowly, then trips and falls hard forward onto the ground.",
+   "seconds": 6.0,
+   "stamp": "08b3c2b4"
+  },
+  {
+   "file": "walking",
+   "group": "Walking and running",
+   "label": "Walking",
+   "prompt": "A person walks forward continuously at a steady, relaxed pace.",
+   "seconds": 4.0,
+   "stamp": "08eff7b9"
+  },
+  {
+   "file": "jumping_jacks",
+   "group": "Exercise",
+   "label": "Jumping jacks",
+   "prompt": "A person is doing continuous jumping jacks.",
+   "seconds": 4.0,
+   "stamp": "d544a451"
+  },
+  {
+   "file": "golf_swing",
+   "group": "Sports",
+   "label": "Golf swing",
+   "prompt": "A person swings a golf club.",
+   "seconds": 4.0,
+   "stamp": "43873de2"
+  },
+  {
+   "file": "wave",
+   "group": "Daily activities",
+   "label": "Waving",
+   "prompt": "A person excitedly waves their right hand high.",
+   "seconds": 4.0,
+   "stamp": "0edd3584"
+  }
+ ]
+}

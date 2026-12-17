@@ -1,0 +1,50 @@
+{
+ "defaults": {
+  "tx": "wide",
+  "x_mid": 2.8,
+  "heading": "face",
+  "centre": "path",
+  "spot_over": 3.0,
+  "spot": "travel",
+  "ground": "frame"
+ },
+ "groups": [
+  "Falls",
+  "Walking and running",
+  "Exercise",
+  "Sports",
+  "Daily activities"
+ ],
+ "motions": [
+  {
+   "file": "examples/motions/walk_fall_forward.npz",
+   "group": "Falls",
+   "label": "Walking, trips, falls forward",
+   "heading": "travel",
+   "centre": "start"
+  },
+  {
+   "file": "examples/motions/walking.npz",
+   "group": "Walking and running",
+   "label": "Walking",
+   "centre": "start"
+  },
+  {
+   "file": "examples/motions/jumping_jacks.npz",
+   "group": "Exercise",
+   "label": "Jumping jacks",
+   "centre": "start"
+  },
+  {
+   "file": "examples/motions/golf_swing.npz",
+   "group": "Sports",
+   "label": "Golf swing"
+  },
+  {
+   "file": "examples/motions/wave.npz",
+   "group": "Daily activities",
+   "label": "Waving",
+   "centre": "start"
+  }
+ ]
+}

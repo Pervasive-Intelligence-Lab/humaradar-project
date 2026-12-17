@@ -1,0 +1,165 @@
+{
+ "name": "walking, trained on every person",
+ "parts": [
+  "head",
+  "neck",
+  "torso",
+  "pelvis",
+  "upper_arm_right",
+  "upper_arm_left",
+  "forearm_right",
+  "forearm_left",
+  "hand_right",
+  "hand_left",
+  "thigh_left",
+  "thigh_right",
+  "shin_left",
+  "shin_right",
+  "foot_left",
+  "foot_right"
+ ],
+ "log_scale": [
+  0.280595988035202,
+  0.10129477828741074,
+  -1.1203632354736328,
+  -0.8976618051528931,
+  0.06981641799211502,
+  -0.027764422819018364,
+  -0.3770373463630676,
+  -0.9977357387542725,
+  -0.1645422726869583,
+  0.08043142408132553,
+  -0.20612026751041412,
+  -0.1437925547361374,
+  -0.17580819129943848,
+  -0.1778544783592224,
+  -0.08663008362054825,
+  -0.07667837291955948
+ ],
+ "slope_raw": [
+  -2.3473453521728516,
+  -1.8515352010726929,
+  -1.0207903385162354,
+  -1.4201302528381348,
+  -1.7757365703582764,
+  -1.7754318714141846,
+  -1.3427358865737915,
+  -1.7098675966262817,
+  -1.4231191873550415,
+  -1.5886626243591309,
+  -1.454424500465393,
+  -1.5159116983413696,
+  -1.5103477239608765,
+  -1.5575733184814453,
+  -1.5675990581512451,
+  -1.6109369993209839
+ ],
+ "rough_raw": [
+  -0.10677428543567657,
+  0.4460331201553345,
+  0.13778305053710938,
+  0.398230642080307,
+  0.037171535193920135,
+  0.47917911410331726,
+  0.5542892217636108,
+  0.2499629706144333,
+  0.4022585451602936,
+  0.511397123336792,
+  0.4813823699951172,
+  0.43793705105781555,
+  0.44322869181632996,
+  0.45058298110961914,
+  0.45730435848236084,
+  0.522125244140625
+ ],
+ "log_scale_mean": -0.10538889058407042,
+ "max_scale_db": 3.3,
+ "max_height_m": 0.003,
+ "diffuse_gain_db": -0.6280258893966675,
+ "eps_skin": [
+  16.3,
+  -16.5
+ ],
+ "readable": {
+  "head": {
+   "reflectivity_db": 1.55,
+   "rms_slope": 0.177,
+   "rms_height_mm": 1.42
+  },
+  "neck": {
+   "reflectivity_db": 0.84,
+   "rms_slope": 0.247,
+   "rms_height_mm": 1.83
+  },
+  "torso": {
+   "reflectivity_db": -4.41,
+   "rms_slope": 0.434,
+   "rms_height_mm": 1.6
+  },
+  "pelvis": {
+   "reflectivity_db": -3.44,
+   "rms_slope": 0.332,
+   "rms_height_mm": 1.79
+  },
+  "upper_arm_right": {
+   "reflectivity_db": 0.72,
+   "rms_slope": 0.26,
+   "rms_height_mm": 1.53
+  },
+  "upper_arm_left": {
+   "reflectivity_db": 0.31,
+   "rms_slope": 0.26,
+   "rms_height_mm": 1.85
+  },
+  "forearm_right": {
+   "reflectivity_db": -1.18,
+   "rms_slope": 0.35,
+   "rms_height_mm": 1.91
+  },
+  "forearm_left": {
+   "reflectivity_db": -3.88,
+   "rms_slope": 0.272,
+   "rms_height_mm": 1.69
+  },
+  "hand_right": {
+   "reflectivity_db": -0.27,
+   "rms_slope": 0.332,
+   "rms_height_mm": 1.8
+  },
+  "hand_left": {
+   "reflectivity_db": 0.76,
+   "rms_slope": 0.296,
+   "rms_height_mm": 1.88
+  },
+  "thigh_left": {
+   "reflectivity_db": -0.45,
+   "rms_slope": 0.325,
+   "rms_height_mm": 1.85
+  },
+  "thigh_right": {
+   "reflectivity_db": -0.18,
+   "rms_slope": 0.311,
+   "rms_height_mm": 1.82
+  },
+  "shin_left": {
+   "reflectivity_db": -0.32,
+   "rms_slope": 0.312,
+   "rms_height_mm": 1.83
+  },
+  "shin_right": {
+   "reflectivity_db": -0.33,
+   "rms_slope": 0.302,
+   "rms_height_mm": 1.83
+  },
+  "foot_left": {
+   "reflectivity_db": 0.06,
+   "rms_slope": 0.3,
+   "rms_height_mm": 1.84
+  },
+  "foot_right": {
+   "reflectivity_db": 0.1,
+   "rms_slope": 0.291,
+   "rms_height_mm": 1.88
+  }
+ }
+}

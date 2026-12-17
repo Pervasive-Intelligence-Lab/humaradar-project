@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HumaRadar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: a fixed-width panel on the left with the three steps, the 3-D viewport fills the rest. One dark look. */
+:root {
+  --bg: #0f1412; --fg: #e3e9e5; --muted: #95a39c; --line: #26302b; --accent: #3fae86; --accent-ink: #06140e;
+  --canvas: #090d0b; --grid: #3f5148; --mesh: #e9773f; --tx: #e5484d; --rx: #5aa2ff; --field: #141a17; --edge: #46544d;
+  --font-head: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); }
+.app { height: 100%; box-sizing: border-box; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px;
+       padding: 24px 24px 24px 36px; }
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-color: #2c3732 transparent;
+         padding-right: 6px; }
+h1 { font-family: var(--font-head); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 6px 0 8px; }
+.sub { color: var(--muted); font-size: 15px; line-height: 21px; margin: 0 0 18px; }
+.sec { border-top: 1px solid var(--line); padding-top: 13px; margin-bottom: 18px; }
+.label { display: flex; align-items: center; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+         text-transform: uppercase; margin: 0 0 11px; min-height: 26px; }
+.label button { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; padding: 3px 9px; }
+.num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent);
+       color: var(--accent-ink); font: 600 12px var(--font-mono); letter-spacing: 0; margin-right: 9px; }
+select, textarea, input[type=number] { width: 100%; box-sizing: border-box; color: var(--fg); background: var(--field);
+         border: 1px solid var(--edge); border-radius: 6px; }
+select { font: 500 15px var(--font-ui); padding: 7px 10px; }
+textarea { font: 400 15px/20px var(--font-ui); padding: 7px 10px; resize: vertical; min-height: 56px; display: block; }
+input[type=number] { font: 500 14px var(--font-mono); padding: 6px 6px 6px 8px; font-variant-numeric: tabular-nums; }
+select:disabled, textarea:disabled, input:disabled { opacity: 0.55; }
+.coords { display: grid; grid-template-columns: 30px repeat(3, minmax(0, 1fr)); gap: 6px 8px; align-items: center; }
+.coords .ch { color: var(--muted); font-size: 12px; }
+.coords .who { font: 500 14px var(--font-mono); }
+button { font: 500 14px var(--font-ui); color: var(--fg); background: transparent; border: 1px solid var(--muted);
+         border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.row .grow { flex: 1; }
+.row label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.row label input { width: 64px; }
+.minor { display: block; color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+.legend { position: absolute; left: 14px; top: 12px; display: grid; gap: 6px; color: var(--muted); font-size: 13px; line-height: 18px;
+          pointer-events: none; }
+.legend div { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; }
+.sw { width: 12px; height: 12px; border-radius: 3px; margin-left: 8px; }
+.grad { width: 28px; height: 12px; border-radius: 3px;
+        background: linear-gradient(90deg, #30123b, #4662d7, #36aaf9, #1ae4b6, #72fe5e, #c8ef34, #faba39, #f66b19, #ca2a04, #7a0403); }
+.readout { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 14px; }
+.readout b { color: var(--fg); font: 500 14px var(--font-mono); font-variant-numeric: tabular-nums; }
+.player { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.player button { min-width: 66px; }
+.player input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.note { color: var(--muted); font-size: 13px; line-height: 18px; margin: 10px 0 0; }
+.note:empty { display: none; }
+.quote { color: var(--fg); font-size: 14px; line-height: 20px; margin: 10px 0 0; }
+.view { position: relative; min-width: 0; min-height: 0; border-radius: 10px; overflow: hidden; background: var(--canvas); }
+.view.drop { outline: 2px dashed var(--accent); outline-offset: -8px; }
+canvas#c { display: block; width: 100%; height: 100%; touch-action: none; }
+.tag { position: absolute; transform: translate(-50%, -150%); font: 500 14px var(--font-mono); padding: 1px 5px;
+       border-radius: 4px; background: #0b0f0d; pointer-events: none; }
+.msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; pointer-events: none;
+       text-align: center; padding: 0 24px; }
+.hint { position: absolute; right: 14px; bottom: 10px; color: #5f6d66; font-size: 12px; pointer-events: none; }
+.views { position: absolute; right: 12px; top: 12px; display: flex; }
+.views button { border-color: var(--edge); border-radius: 0; background: #0b0f0d; color: var(--muted); padding: 4px 12px; font-size: 13px; }
+.views button:first-child { border-radius: 6px 0 0 6px; }
+.views button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.views button[aria-pressed=true] { color: var(--fg); background: #1b2420; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (max-height: 860px) {                       /* a laptop's window: the whole panel without scrolling */
+  .app { padding-top: 14px; padding-bottom: 14px; }
+  h1 { font-size: 25px; margin: 0 0 2px; }
+  .sub { font-size: 14px; margin-bottom: 10px; }
+  .sec { padding-top: 9px; margin-bottom: 10px; }
+  .label { margin-bottom: 6px; }
+  .note, .quote, .readout { margin-top: 6px; }
+  .minor { margin: 8px 0 4px; }
+  .player { margin-top: 8px; }
+  textarea { min-height: 50px; padding: 4px 10px; }
+}
+@media (max-height: 700px) {
+  .sub { display: none; }
+  .sec { padding-top: 6px; margin-bottom: 7px; }
+  .label { margin-bottom: 3px; }
+  .coords { gap: 4px 8px; }
+  input[type=number], select { padding-top: 4px; padding-bottom: 4px; }
+}
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 70vh; height: auto; padding: 16px; gap: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <h1>HumaRadar</h1>
+    <p class="sub">Human motion and its simulated radar image</p>
+
+    <section class="sec">
+      <h2 class="label"><span class="num">1</span>Radar<button id="reset" type="button" disabled>Measured set-up</button></h2>
+      <div class="coords">
+        <span></span><span class="ch">x</span><span class="ch">y</span><span class="ch">height</span>
+        <span class="who" style="color: var(--tx)">TX</span>
+        <input id="tx-x" type="number" step="0.05" disabled aria-label="Transmitter, x in metres">
+        <input id="tx-y" type="number" step="0.05" disabled aria-label="Transmitter, y in metres">
+        <input id="tx-h" type="number" step="0.05" disabled aria-label="Transmitter, height above the floor in metres">
+        <span class="who" style="color: var(--rx)">RX</span>
+        <input id="rx-x" type="number" step="0.05" disabled aria-label="Receiver, x in metres">
+        <input id="rx-y" type="number" step="0.05" disabled aria-label="Receiver, y in metres">
+        <input id="rx-h" type="number" step="0.05" disabled aria-label="Receiver, height above the floor in metres">
+      </div>
+      <p class="note"><span id="setup-help">Metres. Drag TX or RX in the view, or type. </span><span id="setup-note"></span></p>
+    </section>
+
+    <section class="sec">
+      <h2 class="label"><span class="num">2</span>Motion</h2>
+      <textarea id="text" rows="2" maxlength="300" disabled aria-label="The motion, in a sentence" placeholder="A person waves with the right hand."></textarea>
+      <div class="row">
+        <label>seconds <input id="secs" type="number" min="1" max="10" step="0.5" value="5" disabled></label>
+        <button id="gen" type="button" disabled>Generate</button>
+        <span class="grow"></span>
+        <button id="add" type="button">Motion file</button>
+        <input id="add-file" type="file" accept=".npz,.bin" hidden>
+      </div>
+      <p class="note" id="m-note"></p>
+      <label class="minor" for="motion">Motions</label>
+      <select id="motion"></select>
+      <p class="quote" id="prompt" hidden></p>
+      <p class="note" id="spot" hidden></p>
+      <div class="row" id="remove-row" hidden><button id="remove" type="button">Remove this motion</button></div>
+    </section>
+
+    <section class="sec">
+      <h2 class="label"><span class="num">3</span>Radar image<button id="sim" type="button" disabled>Simulate</button></h2>
+      <p class="note" id="sim-note" style="margin-top: 0"></p>
+      <div class="player">
+        <button id="play" type="button">Pause</button>
+        <input id="seek" type="range" min="0" max="199" step="1" value="0" aria-label="Frame">
+      </div>
+      <div class="readout"><span>frame</span><b id="r-f">-</b><span class="grow" style="flex: 1"></span><b id="r-t">-</b></div>
+    </section>
+  </aside>
+
+  <main class="view" id="view">
+    <canvas id="c" aria-label="3-D view of the antennas, the body mesh and the simulated radar image"></canvas>
+    <div class="tag" id="tag-tx" style="color: var(--tx)">TX</div>
+    <div class="tag" id="tag-rx" style="color: var(--rx)">RX</div>
+    <div class="msg" id="msg">Loading</div>
+    <div class="legend">
+      <div><span class="grad"></span><span>Radar image (simulated)</span></div>
+      <div><span class="sw" style="background: var(--mesh)"></span><span>Body mesh</span></div>
+    </div>
+    <div class="views">
+      <button id="v-body" type="button" aria-pressed="true">Body</button><button id="v-scene" type="button" aria-pressed="false">Scene</button>
+    </div>
+    <div class="hint" id="noecho" style="right: auto; left: 14px" hidden>No echo above the noise in this frame</div>
+    <div class="hint" id="hint">Drag to rotate, scroll to zoom, right-drag to pan</div>
+  </main>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/pako.min.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const msg = (t) => { $("msg").textContent = t; $("msg").hidden = !t; };
+  if (!window.THREE || !THREE.OrbitControls || !window.pako) { msg("The 3-D libraries in lib/ did not load."); return; }
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const near = (a, b, tol) => a.every((v, i) => Math.abs(v - b[i]) < tol);
+  const MAX_VOX = 6000, MINE = "My motions", OPENED = "Opened files", NAMES = ["tx", "rx"];
+
+  function turbo(x) {
+    x = Math.min(1, Math.max(0, x));
+    const r = 0.13572138 + x * (4.6153926 + x * (-42.66032258 + x * (132.13108234 + x * (-152.94239396 + x * 59.28637943))));
+    const g = 0.09140261 + x * (2.19418839 + x * (4.84296658 + x * (-14.18503333 + x * (4.27729857 + x * 2.82956604))));
+    const b = 0.1066733 + x * (12.64194608 + x * (-60.58204836 + x * (110.36276771 + x * (-89.90310912 + x * 27.34824973))));
+    return [r, g, b].map((v) => Math.min(1, Math.max(0, v)));
+  }
+
+  // ---- scene --------------------------------------------------------------------------------------------------------
+  const view = $("view"), canvas = $("c");
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+  catch (e) { msg("This browser could not start WebGL, which the 3-D view needs."); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(css("--canvas"));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 120);
+  camera.up.set(0, 0, 1);
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3631, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-2, -3, 4); scene.add(sun);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: css("--mesh"), transparent: true,
+    opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, roughness: 0.85, metalness: 0 }));
+  mesh.renderOrder = 3; mesh.visible = false; scene.add(mesh);
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAX_VOX * 3), 3));
+  rg.setAttribute("color", new THREE.BufferAttribute(new Float32Array(MAX_VOX * 3), 3));
+  rg.setDrawRange(0, 0);
+  const rpts = new THREE.Points(rg, new THREE.PointsMaterial({ vertexColors: true, size: 0.045, sizeAttenuation: true,
+    transparent: true, opacity: 0.82, depthWrite: false }));
+  rpts.renderOrder = 2; scene.add(rpts);
+  // an antenna: a ball, and one line from the floor up to it and on along the direction it faces
+  function antenna(col) {
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), new THREE.MeshBasicMaterial({ color: col }));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
+    const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.6 }));
+    dot.visible = line.visible = false; line.frustumCulled = false;
+    scene.add(dot); scene.add(line);
+    return { dot, line };
+  }
+  const ANT = { tx: antenna(css("--tx")), rx: antenna(css("--rx")) };
+  let grid = null;
+
+  // ---- step 1: where the antennas stand --------------------------------------------------------------------------------
+  // World frame: x forward, y to the left, z up; the receive array of the measured set-up is the origin. The panel shows
+  // heights above the floor. An antenna that was moved faces the middle of the scene (CENTRE), as the simulator has it.
+  let LIVE = null;                                                       // serve.py's api/status, when it is behind the page
+  let MEAS = null, FLOOR = 0, CENTRE = null, LIM = { xy: 10, height: [0, 4] };
+  const setup = { tx: null, rx: null };                                  // [x, y, z] of each antenna now
+  const BOX = { tx: ["tx-x", "tx-y", "tx-h"], rx: ["rx-x", "rx-y", "rx-h"] };
+  let drag = null, viewMode = "body";
+  const isMeasured = () => !!MEAS && !!setup.tx && near(setup.tx, MEAS.tx, 1e-6) && near(setup.rx, MEAS.rx, 1e-6);
+  const key = (s) => [...s.tx, ...s.rx].map((v) => v.toFixed(4)).join(",");
+  const sameSetup = (m) => !!setup.tx && near(m.tx, setup.tx, 6e-5) && near(m.rx, setup.rx, 6e-5);
+  const where = (name) => (drag && drag.name === name ? drag.p : setup[name]);
+  function heading(name) {                                               // degrees from x towards y, or null if not known
+    const p = where(name);
+    if (W && W.meta[name + "_heading"] != null && near(W.meta[name], p, 6e-5)) return W.meta[name + "_heading"];
+    if (MEAS && MEAS[name + "_heading"] != null && near(p, MEAS[name], 1e-6)) return MEAS[name + "_heading"];
+    return CENTRE ? Math.atan2(CENTRE[1] - p[1], CENTRE[0] - p[0]) * 180 / Math.PI : null;
+  }
+  function placeMarkers() {
+    for (const name of NAMES) {
+      const a = ANT[name], p = where(name);
+      a.dot.visible = a.line.visible = !!p;
+      if (!p) continue;
+      a.dot.position.set(p[0], p[1], p[2]);
+      const h = heading(name), len = h == null ? 0 : 0.45, t = (h || 0) * Math.PI / 180;
+      a.line.geometry.attributes.position.array.set([p[0], p[1], FLOOR, p[0], p[1], p[2], p[0] + len * Math.cos(t), p[1] + len * Math.sin(t), p[2]]);
+      a.line.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+  function showSetup() {
+    for (const name of NAMES) {
+      const p = where(name);
+      BOX[name].forEach((id, i) => { $(id).value = p ? (i === 2 ? p[2] - FLOOR : p[i]).toFixed(2) : ""; });
+    }
+  }
+  function setupChanged(reframe) {
+    simErr = "";
+    placeMarkers(); showSetup();
+    if (reframe && viewMode === "scene") frame();
+    refresh(false);
+  }
+  function typed(name, i) {
+    const v = parseFloat($(BOX[name][i]).value);
+    if (!LIVE || !Number.isFinite(v)) { showSetup(); return; }
+    const p = setup[name].slice();
+    p[i] = i === 2 ? FLOOR + clamp(v, LIM.height[0], LIM.height[1]) : clamp(v, -LIM.xy, LIM.xy);
+    setup[name] = p; setupChanged(true);
+  }
+  for (const name of NAMES) BOX[name].forEach((id, i) => $(id).addEventListener("change", () => typed(name, i)));
+  $("reset").addEventListener("click", () => {
+    if (!LIVE) return;
+    setup.tx = MEAS.tx.slice(); setup.rx = MEAS.rx.slice(); setupChanged(true);
+  });
+
+  // dragging an antenna moves it over the floor, at its own height
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), v3 = new THREE.Vector3(), ax = new THREE.Vector3();
+  function screenOf(p) {                                                 // where a point is drawn, in the view's CSS pixels
+    camera.updateMatrixWorld();
+    v3.set(p[0], p[1], p[2]).project(camera);
+    return v3.z > 1 ? null : [(v3.x * 0.5 + 0.5) * canvas.clientWidth, (-v3.y * 0.5 + 0.5) * canvas.clientHeight];
+  }
+  function pointer(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function pick(e) {
+    if (!LIVE || !setup.tx) return null;
+    const [x, y] = pointer(e);
+    let best = null, bd = 22;
+    for (const name of NAMES) {                                          // the ball, or its label just above it
+      const s = screenOf(setup[name]);
+      const d = s ? Math.min(Math.hypot(s[0] - x, s[1] - y), Math.hypot(s[0] - x, s[1] - 21 - y)) : 1e9;
+      if (d < bd) { bd = d; best = name; }
+    }
+    return best;
+  }
+  function planeHit(e, z) {                                              // where the pointer's ray meets the level plane at z
+    const [x, y] = pointer(e);
+    camera.updateMatrixWorld();
+    ndc.set((x / canvas.clientWidth) * 2 - 1, -(y / canvas.clientHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const d = ray.ray.direction, o = ray.ray.origin;
+    if (Math.abs(d.z) < 0.2) return null;                                // too flat a look at the plane: no steady point
+    const t = (z - o.z) / d.z;
+    return t > 0 ? [o.x + t * d.x, o.y + t * d.y] : null;
+  }
+  function flatMove(dx, dy) {                                            // a flat look: right and left along the screen, up and down in depth
+    const p = drag.p;
+    v3.set(p[0], p[1], p[2]).sub(camera.position);
+    const dist = v3.length(), steep = Math.max(Math.abs(v3.z) / dist, 0.25), above = v3.z > 0 ? -1 : 1;   // the camera above the antenna, or below
+    const mpp = 2 * dist * Math.tan(camera.fov * Math.PI / 360) / Math.max(canvas.clientHeight, 1);
+    ax.set(1, 0, 0).applyQuaternion(camera.quaternion);                  // the screen's right, level in the world
+    const rx = ax.x, ry = ax.y;                                          // forward on the floor = (-ry, rx); the pointer going up = forward
+    p[0] += (rx * dx + ry * above * dy / steep) * mpp;
+    p[1] += (ry * dx - rx * above * dy / steep) * mpp;
+  }
+  view.addEventListener("pointerdown", (e) => {
+    if (e.target !== canvas || e.button !== 0 || drag) return;
+    const name = pick(e);
+    if (!name) return;
+    e.stopPropagation(); e.preventDefault();                             // the camera does not turn meanwhile
+    const p = setup[name].slice(), h = planeHit(e, p[2]);
+    drag = { name, id: e.pointerId, x: e.clientX, y: e.clientY, p, off: h ? [p[0] - h[0], p[1] - h[1]] : null, moved: false };
+    controls.enabled = false; canvas.style.cursor = "grabbing";
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* a pointer that cannot be captured */ }
+    ui();                                                                // nothing is simulated while an antenna is held
+  }, true);
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) { canvas.style.cursor = pick(e) ? "grab" : ""; return; }
+    if (e.pointerId !== drag.id) return;
+    const p = drag.p, h = planeHit(e, p[2]);
+    if (h) {
+      if (!drag.off) drag.off = [p[0] - h[0], p[1] - h[1]];
+      p[0] = h[0] + drag.off[0]; p[1] = h[1] + drag.off[1];
+    } else { drag.off = null; flatMove(e.clientX - drag.x, e.clientY - drag.y); }
+    p[0] = clamp(p[0], -LIM.xy, LIM.xy); p[1] = clamp(p[1], -LIM.xy, LIM.xy);
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved = true;
+    placeMarkers(); showSetup();
+    if (imageOK) { imageOK = false; draw(); ui(); }                      // the image on the screen is not this set-up's
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const name = drag.name, moved = drag.moved, p = drag.p.map((v, i) => (i < 2 ? Math.round(v * 100) / 100 : v));   // whole centimetres
+    drag = null; controls.enabled = true; canvas.style.cursor = "";
+    try { canvas.releasePointerCapture(e.pointerId); } catch (x) { /* not captured */ }
+    if (moved) setup[name] = p;                                          // a press without a move leaves it where it was
+    setupChanged(false);
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // ---- motions ------------------------------------------------------------------------------------------------------
+  // One file per motion (humaradar/viewer.py): header, body in whole millimetres (frame-to-frame differences), triangles,
+  // image voxels. The bodies stay whole millimetres until drawn (half the memory of floats).
+  function parse(ab) {
+    const u = pako.inflate(new Uint8Array(ab)), buf = u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
+    const n = new DataView(buf).getUint32(0, true);
+    const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+    const V = meta.n_vert, NT = meta.n_frames;
+    let off = 4 + n;
+    const td = new Int16Array(buf, off, NT * V * 3), twins = [];
+    for (let k = 0; k < NT; k++) {
+      const f = td.slice(k * V * 3, (k + 1) * V * 3), prev = twins[k - 1];
+      if (prev) for (let i = 0; i < V * 3; i++) f[i] += prev[i];
+      twins.push(f);
+    }
+    off += NT * V * 6; off += (4 - off % 4) % 4;
+    const faces = meta.face_bytes === 2 ? new Uint16Array(buf, off, meta.n_face * 3) : new Uint32Array(buf, off, meta.n_face * 3);
+    off += meta.n_face * 3 * meta.face_bytes;
+    const rad = meta.n_vox.map((k) => { const a = new Uint8Array(buf, off, k * 4); off += k * 4; return a; });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(V * 3), 3));
+    geo.setIndex(new THREE.BufferAttribute(faces.slice(), 1));
+    return { meta, twins, rad, geo };
+  }
+
+  // The menu: { id, group, label, kind, url }. kind "example": a motion that came with the page (its file holds the image
+  // of the measured set-up); "mine": added on the page (its file holds the body only); "file": a result file from disk.
+  const sel = $("motion");
+  let INDEX = { groups: [], motions: [] };
+  let cur = null, W = null, imageOK = false, kpos = 0, playing = true, timer = null, timerFps = 30;
+  let busy = "", simErr = "";
+  const cache = new Map(), opened = new Map(), results = new Map();      // results: "<id>|<set-up>" -> the file with that image
+  async function load(url) {
+    if (opened.has(url)) return opened.get(url);
+    if (cache.has(url)) { const w = cache.get(url); cache.delete(url); cache.set(url, w); return w; }
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url.split("?")[0]}: ${r.status}`);
+    const w = parse(await r.arrayBuffer());
+    w.url = url;
+    cache.set(url, w);
+    for (const k of [...cache.keys()].slice(0, -4)) if (cache.get(k) !== W) { cache.get(k).geo.dispose(); cache.delete(k); }   // the last few only
+    return w;
+  }
+
+  function frame() {                                                     // point the camera: at the body, or at the whole scene
+    if (!W) return;
+    const m = W.meta, [lo, hi] = m.box, fl = m.floor;
+    if (!grid || grid.position.z !== fl) {
+      if (grid) scene.remove(grid);
+      grid = new THREE.GridHelper(2 * LIM.xy, 4 * LIM.xy, css("--grid"), css("--grid"));
+      grid.rotation.x = Math.PI / 2; grid.position.set(0, 0, fl); scene.add(grid);
+    }
+    const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2;
+    if (viewMode === "body") {
+      const k = (0.82 + 0.18 * Math.max(hi[0] - lo[0], hi[1] - lo[1], 1.6) / 1.6) * Math.max(1, (hi[2] - fl) / 2);   // raised arms, a jump: further back
+      camera.position.set(cx - 2.75 * k, cy - 2.6 * k, fl + 0.95 + 0.75 * k);
+      controls.target.set(cx, cy, fl + 0.95);
+    } else {                                                             // from further up and back, as close as keeps both antennas and the body in the picture
+      const P = [];
+      for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) for (const z of [fl, hi[2]]) P.push([x, y, z]);
+      for (const n of NAMES) if (setup[n]) { P.push(setup[n]); P.push([setup[n][0], setup[n][1], fl]); }
+      const mn = [0, 1, 2].map((i) => Math.min(...P.map((p) => p[i]))), mx = [0, 1, 2].map((i) => Math.max(...P.map((p) => p[i])));
+      const el = 35 * Math.PI / 180, dir = [-0.727 * Math.cos(el), -0.687 * Math.cos(el), Math.sin(el)];
+      const tgt = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2], cam = camera.clone();
+      cam.far = 1e5; cam.updateProjectionMatrix();                         // only the picture's edges count here
+      const fits = (d) => {
+        cam.position.set(tgt[0] + dir[0] * d, tgt[1] + dir[1] * d, tgt[2] + dir[2] * d); cam.lookAt(tgt[0], tgt[1], tgt[2]); cam.updateMatrixWorld();
+        return P.every((p) => { v3.set(p[0], p[1], p[2]).project(cam); return v3.z < 1 && Math.abs(v3.x) <= 0.86 && Math.abs(v3.y) <= 0.8; });
+      };
+      let near_ = 1.0, far_ = 8 * Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) + 4;      // far_ always fits
+      for (let i = 0; i < 24; i++) { const mid = (near_ + far_) / 2; if (fits(mid)) far_ = mid; else near_ = mid; }
+      controls.target.set(tgt[0], tgt[1], tgt[2]);
+      camera.position.set(tgt[0] + dir[0] * far_, tgt[1] + dir[1] * far_, tgt[2] + dir[2] * far_);
+    }
+    controls.update();
+  }
+  function setView(mode) {
+    viewMode = mode;
+    $("v-body").setAttribute("aria-pressed", String(mode === "body")); $("v-scene").setAttribute("aria-pressed", String(mode === "scene"));
+    frame();
+  }
+  $("v-body").addEventListener("click", () => setView("body"));
+  $("v-scene").addEventListener("click", () => setView("scene"));
+
+  function draw() {
+    if (!W) return;
+    const m = W.meta, tw = W.twins[kpos], geo = mesh.geometry, p = geo.attributes.position.array;
+    for (let i = 0; i < tw.length; i++) p[i] = tw[i] / 1000;
+    geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+    mesh.visible = true;
+    const pos = rg.attributes.position.array, col = rg.attributes.color.array;
+    let n = 0, empty = false;
+    if (imageOK) {
+      const vox = W.rad[kpos], o = m.grid.origin, st = m.grid.step, thr = m.keep_db * 10;
+      for (let i = 0; i < vox.length && n < MAX_VOX; i += 4) {
+        const q = vox[i + 3]; if (q > thr) continue;
+        pos[3 * n] = o[0] + vox[i] * st; pos[3 * n + 1] = o[1] + vox[i + 1] * st; pos[3 * n + 2] = o[2] + vox[i + 2] * st;
+        const c = turbo(1 - q / thr); col[3 * n] = c[0]; col[3 * n + 1] = c[1]; col[3 * n + 2] = c[2]; n++;
+      }
+      empty = vox.length === 0;
+    }
+    $("noecho").hidden = !empty;                                           // a frame whose echo is under the noise: no image, say so
+    rg.setDrawRange(0, n); rg.attributes.position.needsUpdate = true; rg.attributes.color.needsUpdate = true; rg.computeBoundingSphere();
+    $("r-f").textContent = `${kpos + 1} / ${m.n_frames}`;
+    $("r-t").textContent = `${(kpos / m.fps).toFixed(2)} s`;
+    $("seek").value = kpos;
+  }
+
+  function setPlaying(p) {
+    playing = p; $("play").textContent = p ? "Pause" : "Play";
+    clearInterval(timer);
+    timerFps = W ? W.meta.fps : 30;                                        // a motion plays at its own rate: real time
+    if (p) timer = setInterval(() => { if (!W) return; kpos = (kpos + 1) % W.meta.n_frames; draw(); }, 1000 / timerFps);
+  }
+
+  // Show the file that goes with the motion and the set-up: the result for this set-up if there is one, else the
+  // motion's own file. fresh: another motion than before (the camera and the frame counter start again).
+  let loadSeq = 0;
+  async function refresh(fresh) {
+    if (!cur) return;
+    const seq = ++loadSeq, url = cur.kind === "file" ? cur.url : results.get(cur.id + "|" + (setup.tx ? key(setup) : "")) || cur.url;
+    if (!W || W.url !== url) {
+      if (fresh) msg("Loading");
+      let w;
+      try { w = await load(url); } catch (e) { if (seq === loadSeq) { msg("Could not load this motion: " + e.message); ui(); } return; }
+      if (seq !== loadSeq) return;                                         // a later choice won
+      W = w; mesh.geometry = w.geo;
+      if (fresh || kpos >= w.meta.n_frames) kpos = 0;
+      $("seek").max = Math.max(w.meta.n_frames - 1, 0);
+      if (playing && timerFps !== w.meta.fps) setPlaying(true);
+    }
+    const m = W.meta;
+    if (!LIVE || (fresh && cur.kind === "file")) {                         // nothing to simulate with: the page shows the file's own set-up
+      FLOOR = m.floor;
+      if (m.measured !== false && !LIVE) {
+        MEAS = { tx: m.tx, rx: m.rx, tx_heading: m.tx_heading, rx_heading: m.rx_heading };
+        CENTRE = m.tx_heading == null ? null : [m.tx[0] - m.tx[1] / Math.tan(m.tx_heading * Math.PI / 180), 0];
+      }
+      const snap = MEAS && near(m.tx, MEAS.tx, 6e-5) && near(m.rx, MEAS.rx, 6e-5);
+      setup.tx = (snap ? MEAS.tx : m.tx).slice(); setup.rx = (snap ? MEAS.rx : m.rx).slice();
+    }
+    imageOK = m.image !== false && sameSetup(m) && (!LIVE || cur.kind === "file" || !m.tx_kind || m.tx_kind === LIVE.tx_kind);
+    const text = m.prompt || cur.prompt || "";
+    $("prompt").textContent = text ? `“${text}”` : ""; $("prompt").hidden = !text;
+    $("spot").textContent = m.on_the_spot ? `It travels ${m.travel_m.toFixed(1)} m: the body is kept on the spot.` : "";
+    $("spot").hidden = !m.on_the_spot;
+    placeMarkers(); showSetup();
+    if (fresh) frame();
+    draw(); msg(""); ui();
+  }
+  async function select(id) {
+    const e = INDEX.motions.find((m) => m.id === id);
+    if (!e) return;
+    cur = e; sel.value = id; simErr = "";
+    await refresh(true);
+  }
+
+  function fillSelect(pick) {
+    const keep = pick || sel.value;
+    sel.textContent = "";
+    for (const g of INDEX.groups) {
+      const og = document.createElement("optgroup"); og.label = g;
+      for (const m of INDEX.motions.filter((x) => x.group === g)) {
+        const o = document.createElement("option"); o.value = m.id; o.textContent = m.label; og.appendChild(o);
+      }
+      if (og.children.length) sel.appendChild(og);
+    }
+    if (keep && INDEX.motions.some((m) => m.id === keep)) sel.value = keep;
+  }
+  function addEntry(e, first) {
+    INDEX.motions = INDEX.motions.filter((m) => m.id !== e.id).concat([e]);
+    if (!INDEX.groups.includes(e.group)) { if (first) INDEX.groups.unshift(e.group); else INDEX.groups.push(e.group); }
+  }
+  const mineEntry = (e) => ({ id: e.id, group: MINE, label: e.label, prompt: e.prompt, kind: "mine", url: `work/preview/${e.id}.bin?v=${e.stamp}` });
+  function forget(id) {                                                    // a motion that was replaced or removed: its results are gone
+    for (const k of [...results.keys()]) if (k.startsWith(id + "|")) { cache.delete(results.get(k)); results.delete(k); }
+  }
+
+  // ---- what the page asks of serve.py -----------------------------------------------------------------------------------
+  const note = (id, t) => { $(id).textContent = t; };
+  async function post(path, body, raw) {
+    const r = await fetch(path, { method: "POST", body: raw ? body : JSON.stringify(body), headers: { "X-HumaRadar": "1" } });
+    let out = {};
+    try { out = await r.json(); } catch (e) { /* no JSON: the status tells */ }
+    if (!r.ok || out.error) throw new Error(out.error || `the server answered ${r.status}`);
+    return out;
+  }
+  async function during(task, say, fn) {                                   // one task at a time; say() gets the server's progress
+    if (busy) return;
+    busy = task; ui();
+    const t0 = Date.now();
+    const poll = setInterval(async () => {
+      try {
+        const s = await (await fetch("api/status")).json();
+        if (busy === task && s.busy && s.task === task) say(s, Math.round((Date.now() - t0) / 1000));
+      } catch (e) { /* the answer to the request tells */ }
+    }, 500);
+    try { await fn(); } finally { clearInterval(poll); busy = ""; ui(); }
+  }
+
+  // step 2: a sentence -> a motion (Kimodo, on the machine serve.py runs on)
+  async function generate() {
+    if (!LIVE || !LIVE.text || busy) return;
+    const text = $("text").value.replace(/\s+/g, " ").trim(), seconds = parseFloat($("secs").value);
+    if (text.length < 3) { note("m-note", "Describe the motion in a sentence first."); return; }
+    await during("generate", (s, t) => note("m-note", `${s.stage || "Starting"} (${t} s)`), async () => {
+      note("m-note", "Starting Kimodo");
+      try {
+        const e = await post("api/generate", { text, seconds });
+        addEntry(mineEntry(e), true); fillSelect(e.id);
+        await select(e.id);
+        note("m-note", `Made ${e.seconds} s of motion. Step 3 simulates its radar image.`);
+      } catch (err) { note("m-note", "Could not make the motion: " + err.message); }
+    });
+  }
+  $("gen").addEventListener("click", generate);
+  $("text").addEventListener("keydown", (e) => {                          // Enter inside an input method ends the word, not the sentence
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); generate(); }
+  });
+
+  // step 2: a motion file (.npz) is placed in the scene by serve.py; a result file (.bin) is played as it is
+  async function openFile(f) {
+    try {
+      const w = parse(await f.arrayBuffer()), id = "file:" + f.name;
+      w.url = id; opened.set(id, w);
+      addEntry({ id, group: OPENED, label: w.meta.label || f.name.replace(/\.bin$/, ""), kind: "file", url: id });
+      if (W && W.url === id) W = null;                                     // opened again: show the new one
+      fillSelect(id);
+      await select(id);
+    } catch (e) { msg("This is not a result file written by simulate.py: " + e.message); }
+  }
+  async function addFile(f) {
+    if (!/\.npz$/i.test(f.name)) return openFile(f);
+    if (!LIVE) {
+      const t = "A motion file is placed and simulated by serve.py: start it (python serve.py) and open the page it serves.";
+      msg(t); setTimeout(() => { if ($("msg").textContent === t) msg(""); }, 8000);
+      return;
+    }
+    await during("motion", (s, t) => { if (s.stage) note("m-note", `${s.stage} (${t} s)`); }, async () => {
+      note("m-note", `Sending ${f.name}`);
+      try {
+        const e = await post("api/motion?name=" + encodeURIComponent(f.name), f, true);
+        forget(e.id);
+        addEntry(mineEntry(e), true); fillSelect(e.id);
+        await select(e.id);
+        note("m-note", `${f.name}: ${e.frames} frames. Step 3 simulates its radar image.`);
+      } catch (err) { note("m-note", `Could not take ${f.name}: ${err.message}`); }
+    });
+  }
+  $("add").addEventListener("click", () => $("add-file").click());
+  $("add-file").addEventListener("change", (e) => { if (e.target.files[0]) addFile(e.target.files[0]); e.target.value = ""; });
+  view.addEventListener("dragover", (e) => { e.preventDefault(); view.classList.add("drop"); });
+  view.addEventListener("dragleave", () => view.classList.remove("drop"));
+  view.addEventListener("drop", (e) => { e.preventDefault(); view.classList.remove("drop"); if (e.dataTransfer.files[0]) addFile(e.dataTransfer.files[0]); });
+  $("remove").addEventListener("click", async () => {
+    if (!LIVE || busy || !cur || cur.kind !== "mine") return;
+    const id = cur.id;
+    try {
+      await post("api/remove", { motion: id });
+      forget(id);
+      INDEX.motions = INDEX.motions.filter((m) => m.id !== id);
+      fillSelect(); note("m-note", "");
+      if (INDEX.motions.length) await select(sel.value);
+    } catch (err) { note("m-note", "Could not remove it: " + err.message); }
+  });
+
+  // step 3: the radar image of this motion for this set-up
+  async function simulate() {
+    if (!LIVE || busy || !cur || cur.kind === "file" || !setup.tx) return;
+    const m = cur, req = { motion: m.id, tx: setup.tx.slice(), rx: setup.rx.slice() }, k = m.id + "|" + key(setup);
+    simErr = "";
+    await during("simulate", (s) => note("sim-note", s.frames ? `Simulating: frame ${s.frame} / ${s.frames}` : "Simulating"), async () => {
+      note("sim-note", "Simulating");
+      try {
+        const out = await post("api/simulate", req);
+        results.set(k, out.url.startsWith("data/") ? m.url : `${out.url}?v=${Date.now()}`);
+        if (cur === m) await refresh(false);
+      } catch (err) { simErr = "Could not simulate: " + err.message; }
+    });
+  }
+  $("sim").addEventListener("click", simulate);
+
+  function imageNote() {
+    if (!W || !cur) return "";
+    const m = W.meta;
+    if (imageOK) {
+      const q = m.no_echo_frames ? m.no_echo_frames.length : 0;
+      return "Simulated for this set-up" + (m.tx_kind === "wide" ? ", with the transmit beam widened in elevation." : ".") +
+        (q ? ` ${q} of ${m.n_frames} frames have no echo above the noise.` : "");
+    }
+    if (cur.kind === "file") return "This file holds the image of another set-up.";
+    return LIVE ? "Not simulated for this set-up yet." : "";
+  }
+  function ui() {                                                          // what can be pressed now, and the notes that say why
+    const live = !!LIVE, text = live && LIVE.text;
+    for (const id of [...BOX.tx, ...BOX.rx]) $(id).disabled = !live;
+    $("reset").disabled = !live || isMeasured();
+    $("setup-help").hidden = !live;
+    note("setup-note", setup.tx && isMeasured() ? "This is the measured set-up." : "");
+    $("text").disabled = $("secs").disabled = !text;
+    $("gen").disabled = !text || !!busy;
+    $("add").disabled = !!busy;
+    $("remove-row").hidden = !(live && cur && cur.kind === "mine"); $("remove").disabled = !!busy;
+    const can = live && !!W && !!cur && cur.kind !== "file" && !busy && !imageOK && !drag;
+    $("sim").disabled = !can; $("sim").classList.toggle("go", can);
+    if (busy !== "simulate") note("sim-note", simErr || imageNote());
+    $("hint").textContent = "Drag to rotate, scroll to zoom, right-drag to pan" + (live ? ". Drag TX or RX to move it" : "");
+  }
+
+  sel.addEventListener("change", () => select(sel.value));
+  $("play").addEventListener("click", () => setPlaying(!playing));
+  $("seek").addEventListener("input", (e) => { setPlaying(false); kpos = +e.target.value; draw(); });
+
+  // ---- render loop --------------------------------------------------------------------------------------------------
+  function tag(el, name) {
+    const p = where(name), s = p && W ? screenOf(p) : null;
+    if (!s || s[0] < 0 || s[1] < 0 || s[0] > canvas.clientWidth || s[1] > canvas.clientHeight) { el.hidden = true; return; }
+    el.hidden = false; el.style.left = `${s[0]}px`; el.style.top = `${s[1]}px`;
+  }
+  function resize() {
+    const r = view.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / Math.max(r.height, 1); camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(view);
+  resize();
+  // the camera can stand close to an antenna, where a 5 cm ball would cover a good part of the view: at most 9 px in radius
+  const capDot = (dot) => {
+    const px = 0.05 * (canvas.clientHeight / 2) / Math.tan(camera.fov * Math.PI / 360) / camera.position.distanceTo(dot.position);
+    dot.scale.setScalar(Math.min(1, 9 / px));
+  };
+  (function loop() {
+    controls.update(); capDot(ANT.tx.dot); capDot(ANT.rx.dot); renderer.render(scene, camera);
+    tag($("tag-tx"), "tx"); tag($("tag-rx"), "rx"); requestAnimationFrame(loop);
+  })();
+
+  // read back by the page tests: what is drawn now
+  window.__hr = { get mesh() { return mesh; }, rg, ant: ANT, camera, controls, screenOf, state: () => ({
+    file: cur ? cur.id : "", kind: cur ? cur.kind : "", url: W ? W.url : "", frame: kpos, frames: W ? W.meta.n_frames : 0, playing,
+    noEcho: !$("noecho").hidden, msg: $("msg").hidden ? "" : $("msg").textContent, drawn: rg.drawRange.count, options: sel.options.length,
+    live: !!LIVE, text: !!(LIVE && LIVE.text), busy, imageOK, view: viewMode, dragging: !!drag, measured: isMeasured(),
+    setup: { tx: setup.tx && setup.tx.slice(), rx: setup.rx && setup.rx.slice() }, floor: FLOOR,
+    heading: { tx: setup.tx ? heading("tx") : null, rx: setup.rx ? heading("rx") : null },
+    simNote: $("sim-note").textContent, mNote: $("m-note").textContent, setupNote: $("setup-note").textContent,
+    simDisabled: $("sim").disabled, genDisabled: $("gen").disabled, resetDisabled: $("reset").disabled, inputsDisabled: $("tx-x").disabled,
+    removeShown: !$("remove-row").hidden, cam: camera.position.toArray(), target: controls.target.toArray() }) };
+
+  // ---- start ----------------------------------------------------------------------------------------------------------
+  if (location.protocol !== "file:") {
+    try {
+      const r = await fetch("api/status");
+      const s = r.ok ? await r.json() : null;
+      if (s && s.ok) {
+        LIVE = s; MEAS = s.measured; FLOOR = s.floor; CENTRE = s.centre; LIM = s.limits;
+        setup.tx = MEAS.tx.slice(); setup.rx = MEAS.rx.slice();
+        viewMode = "scene";                                                // the antennas are placed here: start with both in the picture
+        $("v-body").setAttribute("aria-pressed", "false"); $("v-scene").setAttribute("aria-pressed", "true");
+      }
+    } catch (e) { /* no serve.py behind the page: it plays what is there */ }
+  }
+  if (!LIVE) note("m-note", "To move the antennas, add motions and simulate, start serve.py and open the page it serves.");
+  else if (!LIVE.text) note("m-note", "Text input is off: serve.py was started without Kimodo (see \"Connect Kimodo\" in README.md).");
+  else note("m-note", "Kimodo turns the sentence into a motion, in about half a minute.");
+  try {
+    const r = await fetch("data/index.json?t=" + Date.now());
+    if (!r.ok) throw new Error(String(r.status));
+    const idx = await r.json();
+    INDEX.groups = idx.groups.slice();
+    INDEX.motions = idx.motions.map((m) => ({ id: m.file, group: m.group, label: m.label, prompt: m.prompt, kind: "example",
+      url: `data/${m.file}.bin?v=${m.stamp || idx.version}` }));
+  } catch (e) {
+    if (!LIVE) {
+      msg(location.protocol === "file:" ? "Open this page through serve.py (python serve.py), or drop a result file here."
+        : "No motions yet: run simulate.py, or drop a result file here.");
+      ui(); setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      return;
+    }
+  }
+  if (LIVE) {
+    try { for (const e of (await (await fetch("api/motions")).json()).motions) addEntry(mineEntry(e), true); } catch (e) { /* none */ }
+  }
+  fillSelect(new URLSearchParams(location.search).get("motion"));
+  ui();
+  if (!INDEX.motions.length) { msg(LIVE ? "No motions yet: describe one, or give a motion file." : "No motions yet: run simulate.py, or drop a result file here."); }
+  else await select(sel.value);
+  setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+})().catch((e) => { const m = document.getElementById("msg"); m.hidden = false; m.textContent = "Could not load the data: " + e.message; });
+</script>
+</body>
+</html>
